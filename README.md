@@ -1,172 +1,59 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/brand/filario-logo-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/brand/filario-logo-light.png">
-    <img src="./assets/brand/filario-logo-light.png" alt="Filario" width="620">
-  </picture>
-</p>
+# Filario — 1.0.0-beta.1
 
-<p align="center">
-  <strong>Gestion moderne, sécurisée et auto-hébergeable de vos filaments d’impression 3D.</strong>
-</p>
+Nouvelle base autonome de gestion d'atelier d'impression 3D. Interface française, Python 3.12 (bibliothèque standard), SQLite et Docker Compose. Aucun service cloud obligatoire.
 
-<p align="center">
-  <a href="https://filario.fr">filario.fr</a> · 
-  <a href="./docs/SELF-HOSTING.md">Auto-hébergement</a> · 
-  <a href="./docs/PORTABILITY.md">Portabilité</a> · 
-  <a href="./docs/SECURITY.md">Sécurité</a>
-</p>
+## Installation
 
----
-
-# Filario
-
-Filario transforme chaque bobine en **jumeau numérique** : poids restant, matière, couleur, températures, emplacement, historique, coûts, QR code et imprimante associée.
-
-Le projet est pensé dès le départ pour fonctionner de deux façons :
-
-| Filario Cloud | Filario Self-Hosted |
-| --- | --- |
-| Utilisable depuis **filario.fr** | Installable sur votre propre serveur |
-| Infrastructure gérée | Docker Compose |
-| Mises à jour gérées | Mises à jour contrôlées par l’administrateur |
-| Export complet des données | Import complet depuis le Cloud |
-| Même cœur applicatif | Même format de données |
-
-> **Vos données restent les vôtres.** Un utilisateur de Filario Cloud doit pouvoir migrer vers son propre serveur sans reconstruire son inventaire.
-
-## Fonctionnalités
-
-### Inventaire & bobines
-
-- gestion complète des bobines ;
-- poids initial et poids restant ;
-- fabricant, gamme, matière et couleur ;
-- températures buse / plateau / séchage ;
-- prix et valeur restante ;
-- lots, dates et notes ;
-- historique des consommations et pesées ;
-- QR code unique par bobine.
-
-### Atelier
-
-- emplacements et dryboxes ;
-- imprimantes ;
-- slots multi-filaments ;
-- travaux d’impression ;
-- consommation par impression ;
-- fournisseurs et achats ;
-- statistiques et coûts.
-
-### Sécurité
-
-- comptes utilisateurs ;
-- rôles et organisations ;
-- MFA TOTP ;
-- QR MFA généré localement ;
-- codes de récupération ;
-- passkeys WebAuthn ;
-- journal d’audit ;
-- clés API avec scopes.
-
-### Portabilité
-
-Filario utilise un format portable **`.filario`** basé sur une archive ZIP versionnée.
-
-Il est conçu pour transporter l’inventaire, les emplacements, les imprimantes, les historiques et les paramètres métier entre **filario.fr** et une instance auto-hébergée.
-
-Les checksums SHA-256 permettent de vérifier l’intégrité de l’archive avant restauration. Les secrets d’authentification sensibles ne sont pas exportés en clair.
-
-## QR & usage mobile
-
-Chaque bobine possède un QR qui pointe vers son identifiant sécurisé. Après scan, Filario peut ouvrir directement la fiche et proposer les actions rapides : peser, consommer, déplacer, sécher, charger dans une imprimante et consulter l’historique.
-
-## Self-Hosted
-
-Le mode recommandé est **Docker Compose** avec PostgreSQL.
-
-```text
-┌──────────────────────────────┐
-│          Filario Web         │
-│      Next.js / TypeScript    │
-└──────────────┬───────────────┘
-               │
-       ┌───────▼────────┐
-       │   PostgreSQL   │
-       └────────────────┘
-```
-
-À terme, l’installation se fera essentiellement avec :
-
-```bash
+```sh
+git clone https://github.com/ItechLabFr/filario.git
+cd filario
 cp .env.example .env
-docker compose up -d
+# Modifier .env : mot de passe unique (12 caractères minimum).
+# Optionnel : clé de signature de mises à jour (32 caractères minimum).
+docker compose up -d --build
+docker compose logs -f filario
 ```
 
-Voir [la documentation d’auto-hébergement](./docs/SELF-HOSTING.md).
+Ouvrir http://localhost:8080. Le port est lié à localhost par défaut. Pour accès LAN, configurer FILARIO_BIND sur une IP LAN ou 0.0.0.0, et protéger l'accès au moyen d'un pare-feu. Pour publication Internet, utiliser un reverse proxy HTTPS, FILARIO_SECURE_COOKIE=1 et ne pas exposer directement le port HTTP. Le mot de passe est fourni par l'administrateur via l'environnement. Aucun identifiant par défaut.
 
-## Mises à jour Self-Hosted
+## Fonctions de cette bêta
 
-Filario prévoit une mise à jour depuis l’administration via un **paquet ZIP signé**.
+- Tableau de bord et historique.
+- Bobines : création, modification, suppression, poids, prix, couleur, localisation.
+- Imprimantes : inventaire et interrogation à la demande de l'état OctoPrint ou Moonraker. URL et clé API configurables.
+- Bibliothèque STL/OBJ/3MF/G-code (20 Mio par fichier).
+- File de production manuelle, réservation de filament, déduction lors de la validation, échecs et annulation.
+- Maintenance, catalogue de produits finis, commandes manuelles avec réservation et restitution du stock.
+- Authentification administrateur, sessions, protection CSRF, sauvegarde SQLite téléchargeable.
+- Mise à jour ZIP signée et retour au code précédent.
 
-Avant installation :
+Le pilotage matériel, la détection IA, Bambu/AMS, le slicer, QR/NFC, les intégrations commerciales, la gestion multi-utilisateurs et les applications mobiles ne sont pas inclus. Les états des tâches sont manuels et indépendants de l'état physique des machines. Les connecteurs de lecture sont à valider sur matériel réel. La consommation réelle des échecs doit être ajustée manuellement.
 
-1. validation de la signature ;
-2. validation des checksums ;
-3. vérification de compatibilité ;
-4. sauvegarde automatique ;
-5. migrations ;
-6. healthcheck ;
-7. rollback lorsque possible.
+## Mises à jour depuis le site
 
-Une archive arbitraire ne doit jamais être exécutée directement.
+Les mises à jour applicatives autonomes contiennent app.py et manifest.json. Augmenter VERSION dans app.py, exécuter les tests, puis générer le ZIP sur un poste de confiance :
 
-Voir [docs/UPDATES.md](./docs/UPDATES.md).
+```sh
+python app.py --self-test
+# Définir FILARIO_UPDATE_KEY avec la même valeur secrète que le serveur.
+python make_update.py --output filario-update.zip
+```
 
-## Stack
+Dans Administration, importer le ZIP. Filario vérifie la signature HMAC-SHA256, la version, les fichiers autorisés et exécute l'autotest en base temporaire. La base est sauvegardée avant remplacement atomique du code. Le processus redémarre sans socket Docker. Le code précédent est disponible pour retour arrière. Une mise à jour est du code de confiance : ne partager la clé avec personne, ne jamais accepter de ZIP d'un tiers non vérifié.
 
-- **TypeScript**
-- **Next.js / React**
-- **PostgreSQL**
-- **Drizzle ORM**
-- **Better Auth**
-- **Docker**
-- **OpenAPI**
-- stockage local ou S3-compatible
-- React Native / Expo prévu pour le mobile
+Les modifications de l'image Docker, des dépendances ou de l'infrastructure nécessitent un déploiement Docker classique. Le retour arrière restaure le code uniquement, pas la base : les évolutions futures doivent garder les migrations compatibles. En cas de code incapable de démarrer, arrêter le service, supprimer ou restaurer /data/release/current.py dans le volume avec un conteneur de maintenance, puis redémarrer. Faire une sauvegarde externe avant chaque mise à jour. La sauvegarde contient des informations sensibles ; la protéger.
 
-## Design
+## Tests
 
-Filario vise une interface simple, rapide, premium, lisible en mode clair et sombre, sans surcharge visuelle ni dépendance à une expérience « IA ».
+```sh
+python app.py --self-test
+docker compose build
+docker compose up -d
+curl http://localhost:8080/health
+```
 
-Les ressources de marque sont disponibles dans `assets/brand`.
+L'autotest vérifie les transactions de stock, le cycle de production, la commande/annulation, le rendu des pages et la signature ZIP. Le déploiement et les connecteurs doivent être validés dans l'environnement cible avant utilisation réelle.
 
-<p align="center">
-  <img src="./assets/brand/filario-logo-light.png" alt="Filario light logo" width="320">
-</p>
+## Données
 
-## Documentation
-
-| Document | Contenu |
-| --- | --- |
-| [Architecture](./docs/ARCHITECTURE.md) | Architecture technique et modèle Cloud / Self-Hosted |
-| [Produit](./docs/PRODUCT.md) | Fonctionnalités et expérience utilisateur |
-| [Portabilité](./docs/PORTABILITY.md) | Format `.filario`, export et restauration |
-| [Auto-hébergement](./docs/SELF-HOSTING.md) | Installation et exploitation |
-| [Mises à jour](./docs/UPDATES.md) | Mécanisme ZIP, signature et rollback |
-| [Sécurité](./docs/SECURITY.md) | Authentification, API et audit |
-
-## État du projet
-
-> **Filario est actuellement en développement actif.**
-
-La première version applicative Docker est en cours de validation dans la branche de développement avant intégration sur `main`.
-
-Le choix définitif de licence open source sera défini avant la première release publique stable.
-
----
-
-<p align="center">
-  <strong>Filario</strong><br>
-  Tout votre filament, au même endroit.
-</p>
+Le volume nommé filario_data conserve la base et les versions installées. Ne pas utiliser docker compose down -v sauf volonté explicite de supprimer les données. Un nouveau build Docker ne remplace pas automatiquement un code installé par ZIP : le fichier persistant current.py est prioritaire.

@@ -1,7 +1,6 @@
 .git
-.github
-node_modules
-.next
 .env
-*.log
-docs
+__pycache__
+*.zip
+*.sqlite3*
+data
