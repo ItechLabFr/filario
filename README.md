@@ -1,4 +1,4 @@
-# Filario — 1.0.0-beta.1
+# Filario — 1.0.0-beta.2
 
 Nouvelle base autonome de gestion d'atelier d'impression 3D. Interface française, Python 3.12 (bibliothèque standard), SQLite et Docker Compose. Aucun service cloud obligatoire.
 
@@ -57,3 +57,7 @@ L'autotest vérifie les transactions de stock, le cycle de production, la comman
 ## Données
 
 Le volume nommé filario_data conserve la base et les versions installées. Ne pas utiliser docker compose down -v sauf volonté explicite de supprimer les données. Un nouveau build Docker ne remplace pas automatiquement un code installé par ZIP : le fichier persistant current.py est prioritaire.
+
+## Interface beta.2
+
+Thème clair, navigation structurée, cartes de parc et de bobines, recherche et filtres serveur. Les états des cartes sont issus du suivi manuel; aucune télémétrie fictive. Les données existantes sont compatibles.
